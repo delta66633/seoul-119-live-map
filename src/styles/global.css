@@ -961,7 +961,7 @@ button {
 
 .ios-toast {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 34px;
+  grid-template-columns: 44px minmax(0, 1fr) 38px;
   width: min(94vw, 390px);
   min-height: 82px;
   gap: 10px;
@@ -971,9 +971,19 @@ button {
   background: linear-gradient(180deg, rgba(243, 248, 252, 0.94), rgba(200, 209, 218, 0.9));
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42);
   color: #111820;
-  cursor: pointer;
+  cursor: grab;
   padding: 10px 12px;
   text-align: left;
+  touch-action: none;
+  user-select: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.ios-toast.is-dragging {
+  cursor: grabbing;
+  transition: none;
 }
 
 .toast-logo {
@@ -1016,8 +1026,22 @@ button {
   font-size: 0.74rem;
 }
 
-.toast-type {
-  font-size: 1.3rem;
+.toast-open {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(17, 24, 32, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #111820;
+  cursor: pointer;
+  font-size: 1.08rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.46);
+}
+
+.toast-open:active {
+  transform: translateY(1px);
 }
 
 @media (min-width: 760px) {

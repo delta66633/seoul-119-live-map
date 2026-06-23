@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
 import { AlertTriangle, WifiOff } from "lucide-react";
@@ -77,29 +77,16 @@ export function App() {
 
     for (const change of changes) {
       const incident = change.incident;
-      const tone = typeTone(incident.type);
       toast.custom(
         (id) => (
-          <button
-            className={`ios-toast ${tone.className}`}
-            onClick={() => {
+          <IncidentToast
+            incident={incident}
+            kind={change.kind}
+            onOpen={() => {
               toast.dismiss(id);
               setSelectedIncident(incident.id, "detail");
             }}
-          >
-            <span className="toast-logo">119</span>
-            <span className="toast-copy">
-              <strong>{change.kind === "new" ? "신규 사건 업데이트" : "사건 상태 업데이트"}</strong>
-              <em>
-                {incident.type} · {incident.address1 || incident.districtName}
-              </em>
-              <small>
-                {incident.detail || "내용 없음"} · {incident.status} · {incident.occurredLabel}
-                {incident.occurredAgoLabel ? ` (${incident.occurredAgoLabel})` : ""}
-              </small>
-            </span>
-            <span className="toast-type">{tone.icon}</span>
-          </button>
+          />
         ),
         { duration: 6500, position: "top-center" }
       );
@@ -134,6 +121,83 @@ export function App() {
         }}
       />
     </main>
+  );
+}
+
+function IncidentToast({
+  incident,
+  kind,
+  onOpen
+}: {
+  incident: Incident;
+  kind: "new" | "updated";
+  onOpen: () => void;
+}) {
+  const tone = typeTone(incident.type);
+  const dragStartY = useRef<number | null>(null);
+  const dragYRef = useRef(0);
+  const [dragY, setDragY] = useState(0);
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    dragStartY.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (dragStartY.current === null) return;
+    const nextDragY = Math.min(0, event.clientY - dragStartY.current);
+    dragYRef.current = nextDragY;
+    setDragY(nextDragY);
+  }
+
+  function onPointerEnd() {
+    const shouldDismiss = dragYRef.current <= -38;
+    dragStartY.current = null;
+    dragYRef.current = 0;
+    setDragY(0);
+    if (shouldDismiss) toast.dismiss();
+  }
+
+  const style = {
+    transform: dragY ? `translate3d(0, ${dragY}px, 0)` : undefined,
+    opacity: dragY ? Math.max(0.35, 1 + dragY / 90) : undefined
+  } satisfies CSSProperties;
+
+  return (
+    <div
+      className={`ios-toast ${tone.className} ${dragY ? "is-dragging" : ""}`}
+      data-testid="incident-toast"
+      role="status"
+      aria-live="polite"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerCancel={onPointerEnd}
+      onPointerUp={onPointerEnd}
+      style={style}
+    >
+      <span className="toast-logo">119</span>
+      <span className="toast-copy">
+        <strong>{kind === "new" ? "신규 사건 업데이트" : "사건 상태 업데이트"}</strong>
+        <em>
+          {incident.type} · {incident.address1 || incident.districtName}
+        </em>
+        <small>
+          {incident.detail || "내용 없음"} · {incident.status} · {incident.occurredLabel}
+          {incident.occurredAgoLabel ? ` (${incident.occurredAgoLabel})` : ""}
+        </small>
+      </span>
+      <button
+        className={`toast-open ${tone.className}`}
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onOpen();
+        }}
+        aria-label="알림 사건 보기"
+      >
+        {tone.icon}
+      </button>
+    </div>
   );
 }
 
