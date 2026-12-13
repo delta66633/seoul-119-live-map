@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && cp seoul-icon.svg seoul.webmanifest dist/",
     "test": "vitest run"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.81.5",
     "@tanstack/react-virtual": "^3.13.12",
+    "leaflet": "1.9.4",
     "lucide-react": "^0.523.0",
     "maplibre-gl": "^5.6.0",
     "motion": "^12.19.1",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/leaflet": "1.9.21",
     "@types/node": "^24.0.4",
     "@types/proj4": "^2.5.6",
     "@types/react": "^19.1.8",
