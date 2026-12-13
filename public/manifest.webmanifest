@@ -1,0 +1,8 @@
+{
+  "name":"서울 119 · 상황지도",
+  "short_name":"서울 119",
+  "description":"서울시 공개 자료 기반 비공식 상황지도",
+  "lang":"ko","scope":"./","start_url":"./","display":"standalone",
+  "background_color":"#f9faf7","theme_color":"#ffffff",
+  "icons":[{"src":"./mark.svg","type":"image/svg+xml","sizes":"any"},{"src":"./touch.png","type":"image/png","sizes":"192x192"},{"src":"./launch.png","type":"image/png","sizes":"512x512"}]
+}
